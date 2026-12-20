@@ -1,3 +1,5 @@
 {
-  "chat.disableAIFeatures": true
+  "chat.disableAIFeatures": true,
+  "python.languageServer": "None",
+  "ty.interpreter": "${workspaceFolder}/.venv/bin/python"
 }
