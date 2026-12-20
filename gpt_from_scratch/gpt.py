@@ -99,14 +99,14 @@ class TransformerBlock(nn.Module):
             d_in=cfg["emb_dim"],
             d_out=cfg["emb_dim"],
             context_length=cfg["context_length"],
-            dropout=cfg["mha_drop_rate"],
+            dropout=(cfg.get("mha_drop_rate") or cfg.get("drop_rate")),
             num_heads=cfg["n_heads"],
             qkv_bias=cfg["qkv_bias"],
         )
         self.ff = FeedForward(cfg)
         self.norm1 = nn.LayerNorm(cfg["emb_dim"])
         self.norm2 = nn.LayerNorm(cfg["emb_dim"])
-        self.drop_shortcut = nn.Dropout(cfg["shortcut_drop_rate"])
+        self.drop_shortcut = nn.Dropout(cfg.get("shortcut_drop_rate") or cfg.get("drop_rate"))
 
     def forward(self, x):
         shortcut = x
@@ -129,7 +129,7 @@ class GPTModel(nn.Module):
         super().__init__()
         self.tok_emb = nn.Embedding(cfg["vocab_size"], cfg["emb_dim"])
         self.pos_emb = nn.Embedding(cfg["context_length"], cfg["emb_dim"])
-        self.drop_emb = nn.Dropout(cfg["emb_drop_rate"])
+        self.drop_emb = nn.Dropout(cfg.get("emb_drop_rate") or cfg.get("drop_rate"))
 
         self.trf_blocks = nn.Sequential(*[TransformerBlock(cfg) for _ in range(cfg["n_layers"])])
         self.final_norm = nn.LayerNorm(cfg["emb_dim"])
